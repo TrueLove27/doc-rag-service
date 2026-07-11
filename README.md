@@ -26,14 +26,14 @@
 docker compose up --build
 ```
 
-- App: http://localhost:3000  
-- API docs: http://localhost:8000/docs  
+- App: http://localhost:3001  
+- API docs: http://localhost:8002/docs  
 
 **Local development**
 
 ```bash
 pip install -r requirements.txt
-uvicorn app.main:app --reload --port 8000
+uvicorn app.main:app --reload --port 8002
 
 cd frontend && npm install && npm run dev
 ```

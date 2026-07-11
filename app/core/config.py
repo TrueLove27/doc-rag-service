@@ -12,7 +12,7 @@ class Settings(BaseSettings):
     debug: bool = False
 
     api_prefix: str = "/api/v1"
-    cors_origins: list[str] = ["http://localhost:5173", "http://localhost:3000", "http://frontend:80"]
+    cors_origins: list[str] = ["http://localhost:5175", "http://127.0.0.1:5175", "http://localhost:3001", "http://frontend:80"]
 
     base_dir: Path = Path(__file__).resolve().parents[2]
     data_dir: Path = base_dir / "data"
