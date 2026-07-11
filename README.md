@@ -1,60 +1,41 @@
-# Doc RAG Service
+# RAG Service
 
-**Document Q&A service** with a TF-IDF retrieval pipeline. Upload text, index chunks, and query with scored source citations — no external LLM API required.
-
-## Highlights
-
-- Document upload (`.txt`, `.md`, `.csv`) and management UI
-- Automatic chunking and TF-IDF indexing
-- Query interface with answer + source excerpts
-- Index rebuild and status dashboard
-- Sample corpus included for quick evaluation
+Voice Analytics Platform knowledge layer. Ingests **call-corpus-service** and **agent-playbook-service**, indexes into Chroma with Ollama embeddings, and serves cited Q&A to conversation-insights.
 
 ## Stack
 
-| Layer | Tech |
-|-------|------|
-| Backend | Python, FastAPI, scikit-learn |
-| Frontend | React, TypeScript, Vite |
-| Retrieval | TF-IDF + cosine similarity |
+- **Vector DB:** Chroma (persistent at `data/chroma/`)
+- **Embeddings:** Ollama `nomic-embed-text` (hash fallback if Ollama down)
+- **Generation:** Ollama `llama3.2` → Groq API fallback
 
-## Getting started
+## Quick start
 
-**With Docker**
-
-```bash
-docker compose up --build
+```powershell
+# Requires corpus (:8004) and playbooks (:8005) running first
+cd portfolio-projects/doc-rag-service
+py -m pip install -r requirements.txt
+py -m uvicorn app.main:app --reload --port 8002
 ```
 
-- App: http://localhost:3001  
-- API docs: http://localhost:8002/docs  
+API docs: http://localhost:8002/docs
 
-**Local development**
+## First-time sync
 
-```bash
-pip install -r requirements.txt
-uvicorn app.main:app --reload --port 8002
-
-cd frontend && npm install && npm run dev
+```powershell
+curl -X POST http://localhost:8002/api/v1/sync/all
 ```
 
-## API overview
+## Key endpoints
 
-| Endpoint | Description |
-|----------|-------------|
-| `GET /api/v1/documents` | List documents |
-| `POST /api/v1/documents/upload` | Upload a file |
-| `POST /api/v1/query` | Ask a question |
-| `GET /api/v1/index/status` | Index metrics |
-| `POST /api/v1/index/build` | Rebuild index |
+| Method | Path | Description |
+|--------|------|-------------|
+| POST | `/api/v1/sync/all` | Index corpus + playbooks |
+| POST | `/api/v1/query/playbook` | Ask playbooks with citations |
+| POST | `/api/v1/query/corpus` | Ask over call patterns |
+| POST | `/api/v1/search/transcripts` | Semantic search only |
+| POST | `/api/v1/context/for-analysis` | Context bundle for analyze |
+| GET | `/api/v1/status` | Chroma size, Ollama/Groq health |
 
-## How retrieval works
+## Environment
 
-1. Documents are chunked with overlap  
-2. Chunks are vectorized with TF-IDF  
-3. Queries retrieve top-K chunks by cosine similarity  
-4. Answers are composed from retrieved passages with citations  
-
-## License
-
-MIT
+Copy `.env.example` to `.env`. See `portfolio-projects/PLATFORM.md` for full platform orchestration.

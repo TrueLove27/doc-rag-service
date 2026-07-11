@@ -39,6 +39,7 @@ class ChunkResult(BaseModel):
     text: str
     score: float
     chunk_index: int
+    metadata: dict[str, Any] = Field(default_factory=dict)
 
 
 class QueryRequest(BaseModel):
@@ -52,6 +53,38 @@ class QueryResponse(BaseModel):
     sources: list[ChunkResult]
     retrieval_time_ms: float
     total_time_ms: float
+    generator: str = "unknown"
+
+
+class ContextRequest(BaseModel):
+    transcript: str = Field(..., min_length=10, max_length=20000)
+    industry: str | None = None
+
+
+class ContextResponse(BaseModel):
+    similar_calls: list[ChunkResult]
+    playbook_excerpts: list[ChunkResult]
+    industry: str | None = None
+
+
+class SyncResponse(BaseModel):
+    success: bool
+    message: str
+    details: dict[str, Any] = Field(default_factory=dict)
+
+
+class RagStatusResponse(BaseModel):
+    corpus_chunks: int
+    playbook_chunks: int
+    last_sync_at: datetime | None
+    ollama_available: bool
+    groq_configured: bool
+    embed_model: str
+    llm_model: str
+    total_queries: int
+    last_query_at: datetime | None
+    corpus_service_url: str
+    playbook_service_url: str
 
 
 class IndexStatusResponse(BaseModel):
