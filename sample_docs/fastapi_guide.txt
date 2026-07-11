@@ -1,0 +1,27 @@
+# FastAPI Best Practices
+
+FastAPI is a modern Python web framework for building APIs with automatic OpenAPI documentation.
+
+## Project Structure
+
+Organize routes, services, and models into separate modules. Keep the entrypoint thin.
+
+## Validation
+
+Use Pydantic models for request and response schemas. FastAPI validates automatically and returns clear 422 errors.
+
+## Async vs Sync
+
+Use async def for I/O-bound handlers (database, HTTP calls). Use sync def for CPU-bound work or run CPU tasks in a thread pool.
+
+## Middleware
+
+CORS, authentication, and logging middleware should be configured at app startup.
+
+## Testing
+
+Use TestClient from starlette.testclient for integration tests without running a live server.
+
+## Deployment
+
+Run with uvicorn or gunicorn + uvicorn workers. Set workers based on CPU cores for production.

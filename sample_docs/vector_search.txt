@@ -1,0 +1,23 @@
+# Vector Search Fundamentals
+
+Vector search maps text into high-dimensional embeddings where semantically similar content
+clusters together. Cosine similarity between vectors measures relevance.
+
+## TF-IDF (Term Frequency-Inverse Document Frequency)
+
+A classical approach that weights terms by how often they appear in a document versus the corpus.
+Works well for keyword-heavy queries without needing neural networks.
+
+## Embeddings
+
+Neural embedding models (e.g. sentence transformers) capture semantic meaning beyond exact keywords.
+Trade-off: requires more compute and often an external model or API.
+
+## Chunking Strategy
+
+Split long documents into overlapping chunks (256–512 tokens) before indexing.
+Smaller chunks improve precision; larger chunks preserve more context.
+
+## Evaluation
+
+Measure retrieval quality with recall@k and answer quality with human or LLM-as-judge evals.
