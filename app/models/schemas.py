@@ -45,6 +45,61 @@ class ChunkResult(BaseModel):
 class QueryRequest(BaseModel):
     question: str = Field(..., min_length=3, max_length=2000)
     top_k: int | None = Field(default=None, ge=1, le=20)
+    retrieval_only: bool = False
+    industry: str | None = None
+    category: str | None = None
+
+
+class TranscriptRequest(BaseModel):
+    transcript: str = Field(..., min_length=10, max_length=20000)
+    industry: str | None = None
+
+
+class AgentBriefRequest(BaseModel):
+    agent_id: str = Field(..., min_length=1)
+    industry: str | None = None
+    specialties: list[str] = Field(default_factory=list)
+
+
+class ComplianceScanResponse(BaseModel):
+    risk_level: str
+    flags: list[str]
+    matched_keywords: list[str]
+    playbook_refs: list[ChunkResult]
+    escalation_required: bool
+    recommendation: str
+
+
+class ScriptSuggestResponse(BaseModel):
+    suggested_script: str
+    sources: list[ChunkResult]
+    generator: str
+
+
+class PreCallBriefResponse(BaseModel):
+    agent_id: str
+    industry: str | None
+    summary: str
+    playbooks: list[ChunkResult]
+    tips: list[str]
+
+
+class TopicInsight(BaseModel):
+    topic: str
+    count: int
+    sample_text: str
+
+
+class TopicsResponse(BaseModel):
+    industry: str | None
+    topics: list[TopicInsight]
+
+
+class AgentDigestResponse(BaseModel):
+    agent_id: str
+    summary: str
+    focus_areas: list[str]
+    recommended_playbooks: list[ChunkResult]
 
 
 class QueryResponse(BaseModel):
