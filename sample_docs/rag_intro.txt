@@ -1,25 +1,47 @@
-# Introduction to Retrieval-Augmented Generation
+Retrieval-Augmented Generation (RAG) Overview
+=============================================
 
-Retrieval-Augmented Generation (RAG) combines information retrieval with large language models.
-Instead of relying solely on the model's training data, RAG fetches relevant documents at query time
-and uses them as context to produce more accurate, grounded answers.
+Retrieval-Augmented Generation combines information retrieval with text generation.
+Instead of relying solely on a language model's parametric memory, RAG systems first
+retrieve relevant documents from a knowledge base and then use those documents as
+context for generating answers.
 
-## Key Components
+Core Pipeline Stages
+----------------------
+1. Document Ingestion: Raw documents are uploaded, validated, and stored.
+2. Chunking: Long documents are split into smaller overlapping segments.
+3. Indexing: Chunks are converted into searchable representations (e.g., TF-IDF vectors).
+4. Retrieval: User queries are matched against the index to find relevant chunks.
+5. Generation: Retrieved chunks are synthesized into a coherent answer.
 
-1. **Document Store** — a collection of text chunks indexed for search
-2. **Retriever** — finds the most relevant chunks for a given query (often TF-IDF or embeddings)
-3. **Generator** — an LLM that synthesizes an answer using retrieved context
+Why RAG Matters
+---------------
+RAG reduces hallucinations by grounding answers in source documents. It enables
+domain-specific question answering without retraining large models. Organizations
+can update knowledge bases independently of model weights.
 
-## Benefits
+TF-IDF Retrieval
+----------------
+Term Frequency-Inverse Document Frequency (TF-IDF) is a classical vector space
+model. It weights terms by how often they appear in a document versus how common
+they are across the corpus. Cosine similarity between query and document vectors
+ranks the most relevant chunks.
 
-- Reduces hallucination by grounding answers in source documents
-- Allows updating knowledge without retraining the model
-- Works well for domain-specific Q&A over private corpora
+Chunking Strategies
+-------------------
+Fixed-size chunking with overlap preserves context across segment boundaries.
+Typical chunk sizes range from 300 to 800 characters with 10-20% overlap.
+Semantic chunking (splitting on paragraphs or headings) often improves retrieval quality.
 
-## Simple Pipeline
+Evaluation Metrics
+------------------
+Common RAG evaluation metrics include retrieval precision, recall, MRR (Mean Reciprocal Rank),
+and answer faithfulness. For portfolio projects, latency and index rebuild time are also
+important operational metrics.
 
-```
-User Query → Retriever → Top-K Chunks → Prompt + Context → Answer
-```
-
-This demo uses TF-IDF cosine similarity as the retriever — no external API keys required.
+Best Practices
+--------------
+- Keep chunk sizes consistent for uniform retrieval behavior.
+- Rebuild the index after document additions or deletions.
+- Display source citations so users can verify answers.
+- Monitor query patterns to identify knowledge gaps in the corpus.

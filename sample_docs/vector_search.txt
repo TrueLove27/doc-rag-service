@@ -1,23 +1,71 @@
-# Vector Search Fundamentals
+Vector Search and Similarity Retrieval
+======================================
 
-Vector search maps text into high-dimensional embeddings where semantically similar content
-clusters together. Cosine similarity between vectors measures relevance.
+Vector search finds documents or chunks whose embedding vectors are closest to a
+query vector in high-dimensional space. It powers semantic search in modern RAG systems.
 
-## TF-IDF (Term Frequency-Inverse Document Frequency)
+Vector Space Models
+-------------------
+Documents and queries are represented as dense or sparse vectors. Similarity is
+computed using metrics such as cosine similarity, dot product, or Euclidean distance.
 
-A classical approach that weights terms by how often they appear in a document versus the corpus.
-Works well for keyword-heavy queries without needing neural networks.
+TF-IDF as a Sparse Vector Model
+-------------------------------
+TF-IDF produces sparse vectors where each dimension corresponds to a vocabulary term.
+While not capturing deep semantics like neural embeddings, TF-IDF is:
+- Fast to compute and requires no GPU
+- Interpretable (you can inspect which terms matched)
+- Effective for keyword-heavy queries on structured text corpora
 
-## Embeddings
+Cosine Similarity
+-----------------
+Given vectors A and B, cosine similarity is:
 
-Neural embedding models (e.g. sentence transformers) capture semantic meaning beyond exact keywords.
-Trade-off: requires more compute and often an external model or API.
+  cos(theta) = (A . B) / (||A|| * ||B||)
 
-## Chunking Strategy
+Values range from 0 (orthogonal) to 1 (identical direction). For TF-IDF vectors,
+cosine similarity is the standard ranking metric.
 
-Split long documents into overlapping chunks (256–512 tokens) before indexing.
-Smaller chunks improve precision; larger chunks preserve more context.
+Comparison with Dense Embeddings
+--------------------------------
+| Approach        | Pros                          | Cons                        |
+|-----------------|-------------------------------|-----------------------------|
+| TF-IDF          | No ML model, fast, lightweight| Misses semantic similarity  |
+| Word2Vec/GloVe  | Captures word relationships   | Fixed vocabulary, static    |
+| Transformer     | Rich semantic representations | Requires model, more compute|
 
-## Evaluation
+Hybrid Search
+-------------
+Many production systems combine sparse (BM25/TF-IDF) and dense (embedding) retrieval.
+Results are merged using reciprocal rank fusion (RRF) for improved recall.
 
-Measure retrieval quality with recall@k and answer quality with human or LLM-as-judge evals.
+Indexing Pipeline
+-----------------
+1. Tokenize and normalize text (lowercase, remove punctuation)
+2. Compute term frequencies per document
+3. Compute inverse document frequencies across corpus
+4. Build sparse matrix representation
+5. Persist index metadata for fast reload
+
+Query Processing
+----------------
+1. Tokenize query using same preprocessing pipeline
+2. Transform query into TF-IDF vector using fitted vectorizer
+3. Compute similarity scores against all indexed chunks
+4. Return top-k results above minimum score threshold
+
+Scaling Considerations
+----------------------
+For large corpora, approximate nearest neighbor (ANN) libraries like FAISS or HNSW
+index dense embeddings efficiently. TF-IDF with scikit-learn works well up to tens of
+thousands of chunks on a single machine.
+
+When to Upgrade
+---------------
+Consider neural embeddings when:
+- Users ask questions using different vocabulary than source documents
+- Cross-lingual retrieval is required
+- Semantic paraphrase matching is critical
+
+For portfolio and learning projects, TF-IDF provides an excellent foundation for
+understanding retrieval fundamentals before adding embedding complexity.

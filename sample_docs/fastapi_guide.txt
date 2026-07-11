@@ -1,27 +1,66 @@
-# FastAPI Best Practices
+FastAPI Development Guide
+=========================
 
-FastAPI is a modern Python web framework for building APIs with automatic OpenAPI documentation.
+FastAPI is a modern Python web framework for building APIs with Python 3.8+.
+It is built on Starlette for the web parts and Pydantic for data validation.
 
-## Project Structure
+Key Features
+------------
+- Automatic interactive API documentation (Swagger UI and ReDoc)
+- Data validation using Python type hints and Pydantic models
+- Async support for high-performance I/O-bound workloads
+- Dependency injection system for clean, testable code
 
-Organize routes, services, and models into separate modules. Keep the entrypoint thin.
+Project Structure
+-----------------
+A layered FastAPI application typically separates concerns:
 
-## Validation
+  API Layer (routes)     -> HTTP endpoints, request/response handling
+  Service Layer          -> Business logic orchestration
+  Repository Layer       -> Data persistence and file I/O
+  Models/Schemas         -> Pydantic models for validation
 
-Use Pydantic models for request and response schemas. FastAPI validates automatically and returns clear 422 errors.
+Example Route
+-------------
+```python
+from fastapi import APIRouter
+from app.models.schemas import ItemCreate, ItemResponse
 
-## Async vs Sync
+router = APIRouter(prefix="/items")
 
-Use async def for I/O-bound handlers (database, HTTP calls). Use sync def for CPU-bound work or run CPU tasks in a thread pool.
+@router.post("", response_model=ItemResponse)
+def create_item(payload: ItemCreate) -> ItemResponse:
+    return service.create(payload)
+```
 
-## Middleware
+Dependency Injection
+--------------------
+FastAPI's Depends() enables reusable dependencies for database sessions,
+authentication, and configuration. This keeps route handlers thin and focused.
 
-CORS, authentication, and logging middleware should be configured at app startup.
+Middleware
+----------
+CORS middleware is essential for frontend applications running on different origins.
+Add CORSMiddleware with appropriate allow_origins for development and production.
 
-## Testing
+Running with Uvicorn
+--------------------
+Start the development server with:
+  uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
 
-Use TestClient from starlette.testclient for integration tests without running a live server.
+Production Deployment
+-------------------
+Use Gunicorn with Uvicorn workers for production:
+  gunicorn app.main:app -k uvicorn.workers.UvicornWorker -w 4
 
-## Deployment
+Testing
+-------
+FastAPI integrates with pytest via TestClient from starlette.testclient.
+Write integration tests for each API endpoint and unit tests for services.
 
-Run with uvicorn or gunicorn + uvicorn workers. Set workers based on CPU cores for production.
+Performance Tips
+----------------
+- Use async endpoints for I/O-bound operations
+- Cache expensive computations with functools.lru_cache
+- Paginate large list endpoints
+- Use background tasks for long-running index builds
